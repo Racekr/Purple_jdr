@@ -1,16 +1,16 @@
 var data;
 
 var mon = {
-    name: "Monster",
+    name: "Monstre",
     size: "medium",
     type: "humanoid",
     tag: "",
-    alignment: "any alignment",
+    alignment: "n'importe quel alignement",
     hitDice: 5,
     armorName: "none",
     shieldBonus: 0,
     natArmorBonus: 3,
-    otherArmorDesc: "10 (armor)",
+    otherArmorDesc: "10 (armure)",
     speed: 30,
     burrowSpeed: 0,
     climbSpeed: 0,
@@ -20,7 +20,7 @@ var mon = {
     customHP: false,
     customSpeed: false,
     hpText: "4 (1d8)",
-    speedDesc: "30 ft.",
+    speedDesc: "9 m",
     strPoints: 10,
     dexPoints: 10,
     conPoints: 10,
@@ -67,6 +67,24 @@ var mon = {
     doubleColumns: false,
     separationPoint: 1
 };
+
+// ---- French display layer -------------------------------------------------
+// Internal keys (armor names, skills, damage types...) stay in English so that Open5e presets
+// and saved files keep working; only what is displayed is translated (see data.fr in statblockdata.js).
+const METRIC = true; // true: distances are entered in feet but displayed in metres (5 ft = 1,5 m)
+
+function Tr(category, name) {
+    if (typeof name != "string" || typeof data == "undefined" || !data.fr || !data.fr[category]) return name;
+    let key = name.toLowerCase().trim();
+    return data.fr[category].hasOwnProperty(key) ? data.fr[category][key] : name;
+}
+function Dist(ft) {
+    ft = parseFloat(ft);
+    if (!METRIC) return ft + " pi";
+    return (Math.round(ft * 3) / 10).toString().replace(".", ",") + " m";
+}
+function Xp(n) { return Number(n).toLocaleString("fr-FR"); }
+function XpString(cr) { return cr + " (" + Xp(data.crs[cr].xp) + " PX)"; }
 
 const LEGACY_MARKDOWN = false
 const V3_MARKDOWN = true
@@ -183,8 +201,7 @@ function UpdateStatblock(moveSeparationPoint, monOverride) {
 
     // Name and type
     $("#monster-name").html(StringFunctions.RemoveHtmlTags(mon.name));
-    $("#monster-type").html(StringFunctions.StringCapitalize(StringFunctions.RemoveHtmlTags(mon.size) + " " + mon.type +
-        (mon.tag == "" ? ", " : " (" + mon.tag + "), ") + mon.alignment));
+    $("#monster-type").html(StringFunctions.RemoveHtmlTags(StringFunctions.GetTypeLine()));
 
     // Armor Class
     $("#armor-class").html(StringFunctions.FormatString(StringFunctions.RemoveHtmlTags(StringFunctions.GetArmorData())));
@@ -228,26 +245,26 @@ function UpdateStatblock(moveSeparationPoint, monOverride) {
 
     if (mon.abilities.length > 0) AddToTraitList(traitsHTML, mon.abilities);
     if (mon.actions.length > 0) AddToTraitList(traitsHTML, mon.actions, "<h3>Actions</h3>");
-    if (mon.bonusActions.length > 0) AddToTraitList(traitsHTML, mon.bonusActions, "<h3>Bonus Actions</h3>");
-    if (mon.reactions.length > 0) AddToTraitList(traitsHTML, mon.reactions, "<h3>Reactions</h3>");
+    if (mon.bonusActions.length > 0) AddToTraitList(traitsHTML, mon.bonusActions, "<h3>Actions bonus</h3>");
+    if (mon.reactions.length > 0) AddToTraitList(traitsHTML, mon.reactions, "<h3>Réactions</h3>");
     if (mon.isLegendary && (mon.legendaries.length > 0 || mon.legendariesDescription.length > 0))
         AddToTraitList(traitsHTML, mon.legendaries, mon.legendariesDescription == "" ?
-            "<h3>Legendary Actions</h3><div class='property-block'></div>" :
-            ["<h3>Legendary Actions</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.legendariesDescription))), "</div></br>"], true);
+            "<h3>Actions légendaires</h3><div class='property-block'></div>" :
+            ["<h3>Actions légendaires</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.legendariesDescription))), "</div></br>"], true);
     if (mon.isMythic && mon.isLegendary && (mon.mythics.length > 0 || mon.mythicDescription.length > 0))
         AddToTraitList(traitsHTML, mon.mythics, mon.mythicDescription == "" ?
-            "<h3>Mythic Actions</h3><div class='property-block'></div>" :
-            ["<h3>Mythic Actions</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.mythicDescription))), "</div></br>"], true);    
+            "<h3>Actions mythiques</h3><div class='property-block'></div>" :
+            ["<h3>Actions mythiques</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.mythicDescription))), "</div></br>"], true);    
     if (mon.isLair && mon.isLegendary && (mon.lairs.length > 0 || mon.lairDescription.length > 0 || mon.lairDescriptionEnd.length > 0)) {
         AddToTraitList(traitsHTML, mon.lairs, mon.lairDescription == "" ?
-            "<h3>Lair Actions</h3><div class='property-block'></div>" :
-            ["<h3>Lair Actions</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.lairDescription))), "</div></br><ul>"], false, true);
+            "<h3>Actions de repaire</h3><div class='property-block'></div>" :
+            ["<h3>Actions de repaire</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.lairDescription))), "</div></br><ul>"], false, true);
         traitsHTML.push("</ul>" + StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.lairDescriptionEnd))));
     }
     if (mon.isRegional && mon.isLegendary && (mon.regionals.length > 0 || mon.regionalDescription.length > 0 || mon.regionalDescriptionEnd.length > 0)) {
         AddToTraitList(traitsHTML, mon.regionals, mon.regionalDescription == "" ?
-            "<h3>Regional Effects</h3><div class='property-block'></div>" :
-            ["<h3>Regional Effects</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.regionalDescription))), "</div></br><ul>"], false, true);
+            "<h3>Effets régionaux</h3><div class='property-block'></div>" :
+            ["<h3>Effets régionaux</h3><div class='property-block'>", StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.regionalDescription))), "</div></br><ul>"], false, true);
         traitsHTML.push("</ul>" + StringFunctions.FormatString(ReplaceTags(StringFunctions.RemoveHtmlTags(mon.regionalDescriptionEnd))));
     }
 
@@ -308,7 +325,9 @@ function ReplaceTags(desc) {
 
     matches.forEach(function (match) {
         const GetPoints = (pts) => data.statNames.includes(pts) ? MathFunctions.PointsToBonus(mon[pts + "Points"]) : null;
-        let readString = match[1].toLowerCase().replace(/ +/g, ' ').trim();
+        let readString = match[1].toLowerCase().replace(/ +/g, ' ').trim()
+            .replace(/^for\b/, "str").replace(/^sag\b/, "wis")
+            .replace(/^(\w{3}) atq\b/, "$1 atk").replace(/^(\w{3}) (dd|sauv)\b/, "$1 save");
 
         if (readString.length > 0) {
             if (readString == "mon") {
@@ -418,7 +437,7 @@ function ReplaceTags(desc) {
 // Homebrewery/GM Binder markdown
 function TryMarkdown() {
     let markdownWindow = window.open();
-    let markdown = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>', mon.name, '</title><link rel="shortcut icon" type="image/x-icon" href="./dndimages/favicon.ico" /></head><body>'];
+    let markdown = ['<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"/><title>', mon.name, '</title><link rel="shortcut icon" type="image/x-icon" href="./dndimages/favicon.ico" /></head><body>'];
     
     markdown.push(
         "<h2>Homebrewery V3</h2>",
@@ -447,11 +466,11 @@ function BuildMarkdown(isV3Markdown) {
 
     markdownLines.push(
         `## ${mon.name}`,
-        `*${StringFunctions.StringCapitalize(mon.size)} ${mon.type}${mon.tag != "" ? ` (${mon.tag})`  : ""}, ${mon.alignment}*`,
+        `*${StringFunctions.GetTypeLine()}*`,
         `___`,
-        PrintMarkdownProperty(isV3Markdown, "Armor Class", StringFunctions.FormatString(StringFunctions.GetArmorData())),
-        PrintMarkdownProperty(isV3Markdown, "Hit Points", StringFunctions.GetHP()), 
-        PrintMarkdownProperty(isV3Markdown, "Speed", StringFunctions.GetSpeed()),
+        PrintMarkdownProperty(isV3Markdown, "Classe d'armure", StringFunctions.FormatString(StringFunctions.GetArmorData())),
+        PrintMarkdownProperty(isV3Markdown, "Points de vie", StringFunctions.GetHP()), 
+        PrintMarkdownProperty(isV3Markdown, "Vitesse", StringFunctions.GetSpeed()),
         `___`);
     AddMarkdownAttributesTable(markdownLines);
     markdownLines.push("___");
@@ -466,19 +485,19 @@ function BuildMarkdown(isV3Markdown) {
     }
 
     markdownLines.push(
-        PrintMarkdownProperty(isV3Markdown, "Challenge", mon.cr == "*" ? mon.customCr : `${mon.cr} (${data.crs[mon.cr].xp} XP)`),
+        PrintMarkdownProperty(isV3Markdown, "Puissance", mon.cr == "*" ? mon.customCr : XpString(mon.cr)),
         "___");
 
     AddMarkdownTraitSection(markdownLines, isV3Markdown, null, mon.abilities);
     AddMarkdownTraitSection(markdownLines, isV3Markdown, "Actions", mon.actions);
-    AddMarkdownTraitSection(markdownLines, isV3Markdown, "Bonus Actions", mon.bonusActions);
-    AddMarkdownTraitSection(markdownLines, isV3Markdown, "Reactions", mon.reactions);
+    AddMarkdownTraitSection(markdownLines, isV3Markdown, "Actions bonus", mon.bonusActions);
+    AddMarkdownTraitSection(markdownLines, isV3Markdown, "Réactions", mon.reactions);
 
     if (mon.isLegendary) {
-        AddMarkdownTraitSection(markdownLines, isV3Markdown, "Legendary Actions", mon.legendaries, mon.legendariesDescription, null, LEGENDARY);
-        if (mon.isMythic) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Mythic Actions", mon.mythics, mon.mythicDescription, null, MYTHIC);
-        if (mon.isLair) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Lair Actions", mon.lairs, mon.lairDescription, mon.lairDescriptionEnd, LAIR);
-        if (mon.isRegional) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Regional Effects", mon.regionals, mon.regionalDescription, mon.regionalDescriptionEnd, REGIONAL);
+        AddMarkdownTraitSection(markdownLines, isV3Markdown, "Actions légendaires", mon.legendaries, mon.legendariesDescription, null, LEGENDARY);
+        if (mon.isMythic) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Actions mythiques", mon.mythics, mon.mythicDescription, null, MYTHIC);
+        if (mon.isLair) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Actions de repaire", mon.lairs, mon.lairDescription, mon.lairDescriptionEnd, LAIR);
+        if (mon.isRegional) AddMarkdownTraitSection(markdownLines, isV3Markdown, "Effets régionaux", mon.regionals, mon.regionalDescription, mon.regionalDescriptionEnd, REGIONAL);
     }
 
     if (isV3Markdown) {
@@ -503,7 +522,7 @@ function PrintMarkdownProperty(isV3Markdown, name, value) {
 
 function AddMarkdownAttributesTable(markdown) {
     markdown.push(
-        `|STR|DEX|CON|INT|WIS|CHA|`,
+        `|FOR|DEX|CON|INT|SAG|CHA|`,
         `|:---:|:---:|:---:|:---:|:---:|:---:|`,
         `|${mon.strPoints} (${StringFunctions.BonusFormat(MathFunctions.PointsToBonus(mon.strPoints))})|` +
         `${mon.dexPoints} (${StringFunctions.BonusFormat(MathFunctions.PointsToBonus(mon.dexPoints))})|` +
@@ -789,7 +808,7 @@ var FormFunctions = {
         }
         else {
             $("#prof-bonus").show();
-            $("#prof-bonus").html("(Proficiency Bonus: +" + StringFunctions.RemoveHtmlTags(CrFunctions.GetProf()) + ")");
+            $("#prof-bonus").html("(Bonus de maîtrise : +" + StringFunctions.RemoveHtmlTags(CrFunctions.GetProf()) + ")");
             $("#custom-cr").hide();
         }
     },
@@ -852,22 +871,23 @@ var FormFunctions = {
             arrElement = "#" + arrName + "-input-list";
         for (let index = 0; index < arr.length; index++) {
             let element = arr[index],
-                elementName = capitalize ? StringFunctions.StringCapitalize(element.name) : element.name,
+                trCategory = {sthrows: "stats", skills: "skills", damage: "damage", conditions: "conditions", languages: "languages"}[arrName],
+                elementName = capitalize ? StringFunctions.StringCapitalize(Tr(trCategory, element.name)) : (trCategory ? Tr(trCategory, element.name) : element.name),
                 note = element.hasOwnProperty("note") ? element.note : "";
 
             if (arrName == "languages") {
-                content = "<b>" + StringFunctions.FormatString(elementName + note, false) + (element.speaks || element.speaks == undefined ? "" : " (understands)") + "</b>";
+                content = "<b>" + StringFunctions.FormatString(elementName + note, false) + (element.speaks || element.speaks == undefined ? "" : " (comprend)") + "</b>";
             }
             else
                 content = "<b>" + StringFunctions.FormatString(elementName + note, false) + (element.hasOwnProperty("desc") ?
                     ":</b> " + StringFunctions.FormatString(element.desc, isBlock) : "</b>");
 
             let functionArgs = arrName + "\", " + index + ", " + capitalize + ", " + isBlock,
-                imageHTML = "<img class='statblock-image' src='dndimages/x-icon.png' alt='Remove' title='Remove' onclick='FormFunctions.RemoveDisplayListItem(\"" + functionArgs + ")'>";
+                imageHTML = "<img class='statblock-image' src='dndimages/x-icon.svg' alt='Supprimer' title='Supprimer' onclick='FormFunctions.RemoveDisplayListItem(\"" + functionArgs + ")'>";
             if (isBlock)
-                imageHTML += " <img class='statblock-image' src='dndimages/edit-icon.png' alt='Edit' title='Edit' onclick='FormFunctions.EditDisplayListItem(\"" + functionArgs + ")'>" +
-                    " <img class='statblock-image' src='dndimages/up-icon.png' alt='Up' title='Up' onclick='FormFunctions.SwapDisplayListItem(\"" + arrName + "\", " + index + ", -1)'>" +
-                    " <img class='statblock-image' src='dndimages/down-icon.png' alt='Down' title='Down' onclick='FormFunctions.SwapDisplayListItem(\"" + arrName + "\", " + index + ", 1)'>";
+                imageHTML += " <img class='statblock-image' src='dndimages/edit-icon.svg' alt='Modifier' title='Modifier' onclick='FormFunctions.EditDisplayListItem(\"" + functionArgs + ")'>" +
+                    " <img class='statblock-image' src='dndimages/up-icon.svg' alt='Monter' title='Monter' onclick='FormFunctions.SwapDisplayListItem(\"" + arrName + "\", " + index + ", -1)'>" +
+                    " <img class='statblock-image' src='dndimages/down-icon.svg' alt='Descendre' title='Descendre' onclick='FormFunctions.SwapDisplayListItem(\"" + arrName + "\", " + index + ", 1)'>";
             displayArr.push("<li> " + imageHTML + " " + content + "</li>");
         }
         $(arrElement).html(displayArr.join(""));
@@ -911,14 +931,14 @@ var FormFunctions = {
     // Initialize Forms
     InitForms: function () {
         let dropdownBuffer = [
-            "<option value=*>Custom CR</option>",
-            "<option value=0>0 (", data.crs["0"].xp, " XP)</option>",
-            "<option value=1/8>1/8 (", data.crs["1/8"].xp, " XP)</option>",
-            "<option value=1/4>1/4 (", data.crs["1/4"].xp, " XP)</option>",
-            "<option value=1/2>1/2 (", data.crs["1/2"].xp, " XP)</option>"
+            "<option value=*>FP personnalisé</option>",
+            "<option value=0>0 (", Xp(data.crs["0"].xp), " PX)</option>",
+            "<option value=1/8>1/8 (", Xp(data.crs["1/8"].xp), " PX)</option>",
+            "<option value=1/4>1/4 (", Xp(data.crs["1/4"].xp), " PX)</option>",
+            "<option value=1/2>1/2 (", Xp(data.crs["1/2"].xp), " PX)</option>"
         ];
         for (let cr = 1; cr <= 30; cr++)
-            dropdownBuffer.push("<option value=", cr, ">", cr, " (", data.crs[cr].xp, " XP)</option>");
+            dropdownBuffer.push("<option value=", cr, ">", cr, " (", Xp(data.crs[cr].xp), " PX)</option>");
         $("#cr-input").html(dropdownBuffer.join(""));
     }
 }
@@ -941,7 +961,7 @@ var InputFunctions = {
             UpdateStatblock();
         })
             .fail(function () {
-                console.error("Failed to load preset.");
+                console.error("Échec du chargement du préréglage.");
                 return;
             })
     },
@@ -1247,7 +1267,7 @@ var GetVariablesFunctions = {
 
         if (preset.speed.hasOwnProperty("notes")) {
             mon.customSpeed = true;
-            mon.speedDesc = preset.speed.walk + " ft. (" + preset.speed.notes + ")";
+            mon.speedDesc = Dist(preset.speed.walk) + " (" + preset.speed.notes + ")";
         } else {
             mon.customSpeed = false;
             mon.speedDesc = StringFunctions.GetSpeed();
@@ -1277,7 +1297,7 @@ var GetVariablesFunctions = {
                 if (preset.skills[skillCheck]) {
                     let expectedExpertise = MathFunctions.PointsToBonus(mon[currentSkill.stat + "Points"]) + Math.ceil(CrFunctions.GetProf() * 1.5),
                         skillVal = preset.skills[skillCheck];
-                    this.AddSkill(data.allSkills[index].name, (skillVal >= expectedExpertise ? " (ex)" : null));
+                    this.AddSkill(data.allSkills[index].name, (skillVal >= expectedExpertise ? " (expertise)" : null));
                 }
             }
         }
@@ -1488,7 +1508,7 @@ var GetVariablesFunctions = {
                     return;
             }
         }
-        note = type == 'v' ? " (Vulnerable)" : type == 'i' ? " (Immune)" : " (Resistant)";
+        note = type == 'v' ? " (vulnérable)" : type == 'i' ? " (immunisé)" : " (résistant)";
         ArrayFunctions.ArrayInsert(mon[special ? "specialdamage" : "damagetypes"], {
             "name": damageName,
             "note": note,
@@ -1619,32 +1639,32 @@ var GetVariablesFunctions = {
 
     // Return the default legendary description
     LegendaryDescriptionDefault: function () {
-        mon.legendariesDescription = "The " + mon.name.toLowerCase() + " can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The " + mon.name.toLowerCase() + " regains spent legendary actions at the start of its turn.";
+        mon.legendariesDescription = "[MON] peut effectuer 3 actions légendaires, choisies parmi les options ci-dessous. Une seule option d'action légendaire peut être utilisée à la fois, et seulement à la fin du tour d'une autre créature. [MON] récupère les actions légendaires dépensées au début de son tour.";
     },
 
     // Return the default mythic description
     MythicDescriptionDefault: function () {
-        mon.mythicDescription = "If the " + mon.name.toLowerCase() + "'s mythic trait is active, it can use the options below as legendary actions for 1 hour after using {Some Ability}.";
+        mon.mythicDescription = "Si le trait mythique de [MON] est actif, [MON] peut utiliser les options ci-dessous comme des actions légendaires pendant 1 heure après avoir utilisé {Capacité}.";
     },
 
     // Return the default lair description
     LairDescriptionDefault: function () {
-        mon.lairDescription = "When fighting inside its lair, the " + mon.name.toLowerCase() + " can invoke the ambient magic to take lair actions. On initiative count 20 (losing initiative ties), the " + mon.name.toLowerCase() + " can take one lair action to cause one of the following effects:";
+        mon.lairDescription = "Quand [MON] se bat dans son repaire, il peut puiser dans la magie ambiante pour effectuer des actions de repaire. À l'initiative 20 (en perdant les égalités), [MON] peut effectuer une action de repaire pour provoquer l'un des effets suivants :";
     },
 
     // Return the default lair end description
     LairDescriptionEndDefault: function () {
-        mon.lairDescriptionEnd = "The " + mon.name.toLowerCase() + " can't repeat an effect until they have all been used, and it can't use the same effect two rounds in a row.";
+        mon.lairDescriptionEnd = "[MON] ne peut pas répéter un effet tant que tous les autres n'ont pas été utilisés, ni utiliser le même effet deux rounds de suite.";
     },
 
     // Return the default regional description
     RegionalDescriptionDefault: function () {
-        mon.regionalDescription = "The region containing the " + mon.name.toLowerCase() + "'s lair is warped by the creature's presence, which creates one or more of the following effects:";
+        mon.regionalDescription = "La région où se trouve le repaire de [MON] est déformée par la présence de la créature, ce qui provoque un ou plusieurs des effets suivants :";
     },
 
     // Return the default regional end description
     RegionalDescriptionEndDefault: function () {
-        mon.regionalDescriptionEnd = "If the " + mon.name.toLowerCase() + " dies, the first two effects fade over the course of 3d10 days.";
+        mon.regionalDescriptionEnd = "Si [MON] meurt, les deux premiers effets disparaissent en 3d10 jours.";
     }
 }
 
@@ -1659,18 +1679,18 @@ var StringFunctions = {
             return mon.otherArmorDesc;
         if (mon.armorName == "mage armor") {
             let mageAC = MathFunctions.GetAC(mon.armorName);
-            return mageAC + " (" + (mon.shieldBonus > 0 ? "shield, " : "") + (mageAC + 3) + " with _mage armor_)";
+            return mageAC + " (" + (mon.shieldBonus > 0 ? "bouclier, " : "") + (mageAC + 3) + " avec _armure du mage_)";
         }
         if (mon.armorName == "none")
-            return MathFunctions.GetAC(mon.armorName) + (mon.shieldBonus > 0 ? " (shield)" : "");
+            return MathFunctions.GetAC(mon.armorName) + (mon.shieldBonus > 0 ? " (bouclier)" : "");
         return this.GetArmorString(mon.armorName, MathFunctions.GetAC(mon.armorName));
     },
 
     // Add a shield to the string if the monster has one
     GetArmorString: function (name, ac) {
         if (mon.shieldBonus > 0)
-            return ac + " (" + name + ", shield)";
-        return ac + " (" + name + ")"
+            return ac + " (" + Tr("armors", name) + ", bouclier)";
+        return ac + " (" + Tr("armors", name) + ")"
     },
 
     // Get the string displayed for the monster's HP
@@ -1687,30 +1707,38 @@ var StringFunctions = {
         return Math.max(avgHP, 1) + " (" + mon.hitDice + "d" + hitDieSize + " - " + -(mon.hitDice * conBonus) + ")";
     },
 
+    // "Humanoïde (gobelinoïde) de taille moyenne, neutre mauvais". A custom type is used as typed (include the size in it).
+    GetTypeLine: function () {
+        let known = data.types.includes(String(mon.type).toLowerCase()),
+            typeText = known ? Tr("types", mon.type) : mon.type,
+            sizeText = known ? " " + Tr("sizes", mon.size) : "";
+        return StringFunctions.StringCapitalize(typeText + (mon.tag == "" ? "" : " (" + mon.tag + ")") + sizeText + ", " + mon.alignment);
+    },
+
     GetSpeed: function () {
         if (mon.customSpeed)
             return mon.speedDesc;
-        let speedsDisplayArr = [mon.speed + " ft."];
-        if (mon.burrowSpeed > 0) speedsDisplayArr.push("burrow " + mon.burrowSpeed + " ft.");
-        if (mon.climbSpeed > 0) speedsDisplayArr.push("climb " + mon.climbSpeed + " ft.");
-        if (mon.flySpeed > 0) speedsDisplayArr.push("fly " + mon.flySpeed + " ft." + (mon.hover ? " (hover)" : ""));
-        if (mon.swimSpeed > 0) speedsDisplayArr.push("swim " + mon.swimSpeed + " ft.");
+        let speedsDisplayArr = [Dist(mon.speed)];
+        if (mon.burrowSpeed > 0) speedsDisplayArr.push("creusement " + Dist(mon.burrowSpeed));
+        if (mon.climbSpeed > 0) speedsDisplayArr.push("escalade " + Dist(mon.climbSpeed));
+        if (mon.flySpeed > 0) speedsDisplayArr.push("vol " + Dist(mon.flySpeed) + (mon.hover ? " (vol stationnaire)" : ""));
+        if (mon.swimSpeed > 0) speedsDisplayArr.push("nage " + Dist(mon.swimSpeed));
         return speedsDisplayArr.join(", ")
     },
 
     GetSenses: function () {
         let sensesDisplayArr = [];
-        if (mon.blindsight > 0) sensesDisplayArr.push("blindsight " + mon.blindsight + " ft." + (mon.blind ? " (blind beyond this radius)" : ""));
-        if (mon.darkvision > 0) sensesDisplayArr.push("darkvision " + mon.darkvision + " ft.");
-        if (mon.tremorsense > 0) sensesDisplayArr.push("tremorsense " + mon.tremorsense + " ft.");
-        if (mon.truesight > 0) sensesDisplayArr.push("truesight " + mon.truesight + " ft.");
+        if (mon.blindsight > 0) sensesDisplayArr.push("vision aveugle " + Dist(mon.blindsight) + (mon.blind ? " (aveugle au-delà de ce rayon)" : ""));
+        if (mon.darkvision > 0) sensesDisplayArr.push("vision dans le noir " + Dist(mon.darkvision));
+        if (mon.tremorsense > 0) sensesDisplayArr.push("perception des vibrations " + Dist(mon.tremorsense));
+        if (mon.truesight > 0) sensesDisplayArr.push("vision lucide " + Dist(mon.truesight));
 
         // Passive Perception
         let ppData = ArrayFunctions.FindInList(mon.skills, "Perception"),
             pp = 10 + MathFunctions.PointsToBonus(mon.wisPoints);
         if (ppData != null)
             pp += CrFunctions.GetProf() * (ppData.hasOwnProperty("note") ? 2 : 1);
-        sensesDisplayArr.push("passive Perception " + pp);
+        sensesDisplayArr.push("Perception passive " + pp);
         return sensesDisplayArr.join(", ");
     },
 
@@ -1727,13 +1755,13 @@ var StringFunctions = {
 
         // Saving Throws
         for (let index = 0; index < mon.sthrows.length; index++)
-            sthrowsDisplayArr.push(StringFunctions.StringCapitalize(mon.sthrows[index].name) + " " +
+            sthrowsDisplayArr.push(StringFunctions.StringCapitalize(Tr("stats", mon.sthrows[index].name)) + " " +
                 StringFunctions.BonusFormat((MathFunctions.PointsToBonus(mon[mon.sthrows[index].name + "Points"]) + CrFunctions.GetProf())));
 
         // Skills
         for (let index = 0; index < mon.skills.length; index++) {
             let skillData = mon.skills[index];
-            skillsDisplayArr.push(StringFunctions.StringCapitalize(skillData.name) + " " +
+            skillsDisplayArr.push(StringFunctions.StringCapitalize(Tr("skills", skillData.name)) + " " +
                 StringFunctions.BonusFormat(MathFunctions.PointsToBonus(mon[skillData.stat + "Points"]) + CrFunctions.GetProf() * (skillData.hasOwnProperty("note") ? 2 : 1)));
         }
 
@@ -1746,12 +1774,12 @@ var StringFunctions = {
             immuneDisplayArrSpecial = [];
         for (let index = 0; index < mon.damagetypes.length; index++) {
             let typeId = mon.damagetypes[index].type;
-            (typeId == "v" ? vulnerableDisplayArr : typeId == "i" ? immuneDisplayArr : resistantDisplayArr).push(mon.damagetypes[index].name)
+            (typeId == "v" ? vulnerableDisplayArr : typeId == "i" ? immuneDisplayArr : resistantDisplayArr).push(Tr("damage", mon.damagetypes[index].name))
         }
         for (let index = 0; index < mon.specialdamage.length; index++) {
             let typeId = mon.specialdamage[index].type,
                 arr = typeId == "v" ? vulnerableDisplayArrSpecial : typeId == "i" ? immuneDisplayArrSpecial : resistantDisplayArrSpecial;
-            arr.push(mon.specialdamage[index].name)
+            arr.push(Tr("damage", mon.specialdamage[index].name))
         }
         vulnerableDisplayString = StringFunctions.ConcatUnlessEmpty(vulnerableDisplayArr.join(", "), vulnerableDisplayArrSpecial.join("; "), "; ").toLowerCase();
         resistantDisplayString = StringFunctions.ConcatUnlessEmpty(resistantDisplayArr.join(", "), resistantDisplayArrSpecial.join("; "), "; ").toLowerCase();
@@ -1759,7 +1787,7 @@ var StringFunctions = {
 
         // Condition Immunities
         for (let index = 0; index < mon.conditions.length; index++)
-            conditionsDisplayArr.push(mon.conditions[index].name.toLowerCase());
+            conditionsDisplayArr.push(Tr("conditions", mon.conditions[index].name).toLowerCase());
 
         // Senses
         sensesDisplayString = StringFunctions.GetSenses();
@@ -1774,27 +1802,27 @@ var StringFunctions = {
                 understandsLanguages.push(language);
         }
         for (let index = 0; index < speaksLanguages.length; index++)
-            languageDisplayArr.push(speaksLanguages[index].name);
+            languageDisplayArr.push(Tr("languages", speaksLanguages[index].name));
 
         if (understandsLanguages.length > 0) {
             if (understandsLanguages.length > 1) {
                 if (understandsLanguages.length > 2) {
-                    languageDisplayArr.push("understands " + understandsLanguages[0].name);
+                    languageDisplayArr.push("comprend " + Tr("languages", understandsLanguages[0].name));
                     for (let index = 1; index < understandsLanguages.length; index++)
-                        languageDisplayArr.push(understandsLanguages[index].name);
-                    languageDisplayArr[languageDisplayArr.length - 1] = " and " + languageDisplayArr[languageDisplayArr.length - 1];
+                        languageDisplayArr.push(Tr("languages", understandsLanguages[index].name));
+                    languageDisplayArr[languageDisplayArr.length - 1] = " et " + languageDisplayArr[languageDisplayArr.length - 1];
                 }
                 else
-                    languageDisplayArr.push("understands " + understandsLanguages[0].name + " and " + understandsLanguages[1].name);
+                    languageDisplayArr.push("comprend " + Tr("languages", understandsLanguages[0].name) + " et " + Tr("languages", understandsLanguages[1].name));
             }
             else
-                languageDisplayArr.push("understands " + understandsLanguages[0].name);
+                languageDisplayArr.push("comprend " + Tr("languages", understandsLanguages[0].name));
             if (mon.understandsBut && mon.understandsBut.trim().length > 0)
-                languageDisplayArr[languageDisplayArr.length - 1] += " but " + mon.understandsBut.trim();
+                languageDisplayArr[languageDisplayArr.length - 1] += " mais " + mon.understandsBut.trim();
         }
 
         if (mon.telepathy > 0)
-            languageDisplayArr.push("telepathy " + mon.telepathy + " ft.");
+            languageDisplayArr.push("télépathie " + Dist(mon.telepathy));
         else if (languageDisplayArr.length == 0)
             languageDisplayArr.push("&mdash;");
 
@@ -1805,14 +1833,14 @@ var StringFunctions = {
                 "arr": arr
             })
         };
-        pushArr("Saving Throws", sthrowsDisplayArr);
-        pushArr("Skills", skillsDisplayArr);
-        pushArr("Damage Vulnerabilities", vulnerableDisplayString);
-        pushArr("Damage Resistances", resistantDisplayString);
-        pushArr("Damage Immunities", immuneDisplayString);
-        pushArr("Condition Immunities", conditionsDisplayArr);
-        pushArr("Senses", sensesDisplayString);
-        pushArr("Languages", languageDisplayArr);
+        pushArr("Jets de sauvegarde", sthrowsDisplayArr);
+        pushArr("Compétences", skillsDisplayArr);
+        pushArr("Vulnérabilités aux dégâts", vulnerableDisplayString);
+        pushArr("Résistances aux dégâts", resistantDisplayString);
+        pushArr("Immunités contre les dégâts", immuneDisplayString);
+        pushArr("Immunités aux états", conditionsDisplayArr);
+        pushArr("Sens", sensesDisplayString);
+        pushArr("Langues", languageDisplayArr);
 
         return propertiesDisplayArr;
     },
@@ -1936,7 +1964,7 @@ var CrFunctions = {
     GetString: function () {
         if (mon.cr == "*")
             return mon.customCr.trim();
-        return mon.cr + " (" + data.crs[mon.cr].xp + " XP)"
+        return XpString(mon.cr)
     }
 }
 
@@ -1986,28 +2014,29 @@ $(function () {
     $.getJSON("https://api.open5e.com/v1/monsters/?format=json&fields=slug,name&limit=1000&document__slug=wotc-srd", function (srdArr) {
         let monsterSelect = $("#monster-select");
         monsterSelect.append("<option value=''></option>");
-        monsterSelect.append("<option value=''>-5e SRD-</option>");
+        monsterSelect.append("<option value=''>-SRD 5e (en anglais)-</option>");
         $.each(srdArr.results, function (index, value) {
             monsterSelect.append("<option value='" + value.slug + "'>" + value.name + "</option>");
         })
         $.getJSON("https://api.open5e.com/v1/monsters/?format=json&fields=slug,name&limit=1000&document__slug=tob", function (tobArr) {
             monsterSelect.append("<option value=''></option>");
-            monsterSelect.append("<option value=''>-Tome of Beasts (Kobold Press)-</option>");
+            monsterSelect.append("<option value=''>-Tome of Beasts (Kobold Press, en anglais)-</option>");
             $.each(tobArr.results, function (index, value) {
                 monsterSelect.append("<option value='" + value.slug + "'>" + value.name + "</option>");
             })
         })
             .fail(function () {
-                $("#monster-select-form").html("Unable to load Tome of Beasts monster presets.")
+                $("#monster-select-form").html("Impossible de charger les monstres prédéfinis du Tome of Beasts.")
             });
     })
         .fail(function () {
-            $("#monster-select-form").html("Unable to load monster presets.")
+            $("#monster-select-form").html("Impossible de charger les monstres prédéfinis.")
         });
         
+    data = STATBLOCK_DATA;
     if(window.location.toString().slice(-25) == "/dnd-statblock-print.html") return; // This script is also used by other pages -> execute the following only for the statblock generator page
     // Load the json data
-    $.getJSON("js/JSON/statblockdata.json", function (json) {
+    (function (json) {
         data = json;
 
         // Set the default monster in case there isn't one saved
@@ -2017,7 +2046,7 @@ $(function () {
         SavedData.RetrieveFromLocalStorage();
 
         Populate();
-    });
+    })(STATBLOCK_DATA);
 
     FormFunctions.ShowHideFormatHelper();
 });
@@ -2036,3 +2065,21 @@ function Populate() {
     FormFunctions.SetForms();
     UpdateStatblock();
 }
+
+// ---- Mise à jour automatique de la fiche -----------------------------------
+// Chaque modification d'un champ du formulaire met la fiche à jour (le bouton "Mettre à jour la fiche" reste disponible).
+$(function () {
+    if ($("#name-input").length == 0) return; // pas sur la page d'impression multiple
+
+    let updateTimer = null;
+    const IGNORED = "#monster-select, #file-upload, #print-color-mode, #abilities-name-input, #abilities-desc-input, #common-ability-input";
+
+    $(document).on("input change", "input, select, textarea", function () {
+        if ($(this).is(IGNORED) || typeof data == "undefined" || data == undefined) return;
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(function () {
+            try { UpdateBlockFromVariables(0); }
+            catch (e) { console.error("Échec de la mise à jour de la fiche :", e); }
+        }, 150);
+    });
+});

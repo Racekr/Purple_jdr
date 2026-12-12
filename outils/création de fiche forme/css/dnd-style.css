@@ -16,6 +16,7 @@ body {
     max-width: 1000px;
     margin: 0 auto;
     line-height: 125%;
+    background-color: #f3e7c9;
     background-image: url('../dndimages/papyr.jpg');
     border-style: none;
 	min-height: 100%;

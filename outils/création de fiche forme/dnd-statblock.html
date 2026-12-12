@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <base href="https://tetra-cube.com/dnd/dnd-statblock.html"/>
     <meta charset="utf-8"/>
     <title>Générateur de fiches de monstre D&amp;D 5e</title>
     <link rel="shortcut icon" type="image/x-icon" href="dndimages/favicon.ico"/>
@@ -15,6 +14,7 @@
     <script src="js/bootstrap.min.js"></script>
     <script src="js/FileSaver.min.js"></script>
     <script src="js/dom-to-image.min.js"></script>
+    <script src="js/statblockdata.js"></script>
     <script src="js/statblock-script.js"></script>
 </head>
 
@@ -62,6 +62,9 @@
                                 <h4>Classe d'armure</h4>
                                 <p id="armor-class"></p>
                             </div> <!-- property line -->
+                            <div class="property-line">
+                                <h4>Points de vie</h4>
+                                <p id="hit-points"></p>
                             </div> <!-- property line -->
                             <div class="property-line last">
                                 <h4>Vitesse</h4>
@@ -100,6 +103,10 @@
                                 <polyline points="0,0 400,2.5 0,5"></polyline>
                             </svg>
                             <div id="properties-list"></div>
+                            <div class="property-line last" id="challenge-rating-line">
+                                <h4>Puissance</h4>
+                                <p id="challenge-rating"></p>
+                            </div> <!-- property line -->
                         </div> <!-- top stats -->
                         <svg height="5" width="100%" class="tapered-rule">
                             <polyline points="0,0 400,2.5 0,5"></polyline>
@@ -163,7 +170,7 @@
                                     <option value="*">Autre</option>
                                 </select>
                             </label>
-                            <div><input id="other-type-input" type="text" value="essaim de bêtes de très petite taille"/></div>
+                            <div><input id="other-type-input" title="Texte libre, utilisé tel quel (indiquez-y la taille)" type="text" value="essaim de bêtes de très petite taille"/></div>
                         </td>
                         <td>
                             <label for="tag-input">Étiquette : <br/>
@@ -217,6 +224,7 @@
                     </tr>
                 </tbody></table>
                 <br/>
+                <div class="box-note" style="text-align:center;">Les distances se saisissent en pieds (pi) et s'affichent en mètres sur la fiche (5 pi = 1,5 m).</div>
                 <table id="monster-speed-form">
                     <tbody><tr>
                         <td class="normal-speed-col"><label for="speed-input">Vitesse :<br/><input type="number" id="speed-input" min="0" max="995" step="5" value="30"/> pi</label></td>
@@ -292,7 +300,7 @@
                                 <option value="survival">Survie</option>
                             </select>
                             <button type="button" onclick="InputFunctions.AddSkillInput()">Maîtrise</button>
-                            <button type="button" onclick="InputFunctions.AddSkillInput(' (ex)')">Expertise</button>
+                            <button type="button" onclick="InputFunctions.AddSkillInput(' (expertise)')">Expertise</button>
                             <div id="skills-input-section">
                                 <ul id="skills-input-list" class="statblock-list"></ul>
                             </div>
@@ -521,11 +529,11 @@
                     <div><b>[MON]</b> : affiche le nom du monstre.</div>
                     <div><b>[CHA]</b> : affiche le modificateur de Charisme du monstre.</div>
                     <div><b>[3D6]</b> : calcule 3d6.</div>
-                    <div><b>[STR ATK]</b> : calcule le modificateur du jet d'attaque du monstre pour une attaque basée sur la Force.</div>
+                    <div><b>[FOR ATQ]</b> : calcule le modificateur du jet d'attaque du monstre pour une attaque basée sur la Force.</div>
                     <div><b>[DEX 2D8]</b> : calcule le jet de dégâts d'une attaque basée sur la Dextérité avec des dés de dégâts 2d8.
                     </div>
-                    <div><b>[WIS SAVE]</b> : calcule le DD de sauvegarde basé sur la Sagesse du monstre.</div>
-                    <div><b>[3D6 + 1], [STR ATK - 2], [WIS SAVE + 3]</b> : ajoute un modificateur aux valeurs données.</div>
+                    <div><b>[SAG DD]</b> : calcule le DD de sauvegarde basé sur la Sagesse du monstre.</div>
+                    <div><b>[3D6 + 1], [FOR ATQ - 2], [SAG DD + 3]</b> : ajoute un modificateur aux valeurs données.</div>
                     <br/>
                 </div>
                 <div style="text-align: left; min-height: 5rem;">

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <title>Impression de fiches de monstre D&amp;D 5e</title>
+    <link rel="shortcut icon" type="image/x-icon" href="dndimages/favicon.ico"/>
+    <link rel="stylesheet" type="text/css" href="css/bootstrap.min.css"/>
+    <link rel="stylesheet" type="text/css" href="css/statblock-style.css"/>
+    <link rel="stylesheet" type="text/css" href="css/statblock-page-style.css"/>
+    <link rel="stylesheet" type="text/css" href="css/dnd-style.css"/>
+    <link rel="stylesheet" type="text/css" href="css/libre-baskerville.css"/>
+    <link rel="stylesheet" type="text/css" href="css/noto-sans.css"/>
+    <style>
+        #print-list-area { text-align: center; }
+        #print-list-area .stat-block { margin: 8px; }
+        .print-queue li { margin-bottom: 2px; }
+        .print-queue .removable-list-item { cursor: pointer; }
+        @media print {
+            .no-print, .container > .content > .no-print { display: none !important; }
+            body, .container { background: none !important; border: none !important; }
+            .content { padding: 0 !important; }
+            #stat-block-wrapper { box-shadow: none !important; margin: 0 !important; }
+            #print-list-area .stat-block { margin: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; page-break-inside: avoid; }
+        }
+    </style>
+    <script src="js/jquery-3.4.1.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/FileSaver.min.js"></script>
+    <script src="js/dom-to-image.min.js"></script>
+    <script src="js/statblockdata.js"></script>
+    <script src="js/statblock-script.js"></script>
+</head>
+
+<body id="stat-block-body" style="min-width: 1000px;">
+    <div class="container" style="text-align: center;">
+        <div class="content">
+            <div class="no-print">
+                <div style="text-align: center;"><a href="dnd-reference.html">Référence des options de PJ</a> - <a href="dnd-char-gen.html">Générateur de personnage</a> - <a href="dnd-magic-items.html">Générateur d'objets magiques</a> - <a href="dnd-statblock.html">Générateur de fiches de monstre</a> - <b>Impression de fiches</b></div>
+                <br/>
+                <h1>Impression de fiches de monstre D&amp;D 5e</h1>
+                <p>Composez une liste de monstres, puis imprimez-les tous en une fois.</p>
+                <br/>
+                <div id="monster-select-form">Monstres prédéfinis : <select id="monster-select">
+                        <option value="">-Sélectionner-</option>
+                    </select> <button type="button" onclick="Printer.AddPreset()">Ajouter à la liste</button></div>
+                <br/>
+                <div>
+                    <button type="button" onclick="Printer.AddCurrent()" title="Ajoute la fiche que vous éditiez en dernier dans le générateur.">Ajouter le monstre du générateur</button>
+                    <button type="button" onclick="$('#multi-file-upload').click()">Ajouter des fiches enregistrées...</button>
+                    <input id="multi-file-upload" type="file" accept=".monster,.txt,.json" multiple hidden="" onchange="Printer.AddFiles(this.files); this.value = '';"/>
+                </div>
+                <br/>
+                <div id="print-queue-section" style="display: none; text-align: left; max-width: 400px; margin: 0 auto;">
+                    <b>Monstres à imprimer</b> <span style="font-size: .8rem;">(cliquez sur un nom pour le retirer)</span>
+                    <ul id="print-queue" class="statblock-list print-queue"></ul>
+                </div>
+                <div>
+                    <label for="print-columns-input">Mise en page :
+                        <select id="print-columns-input" onchange="Printer.Render()">
+                            <option value="1col">Une colonne par fiche</option>
+                            <option value="2col">Deux colonnes par fiche (large)</option>
+                        </select>
+                    </label>
+                    <label for="print-color-mode" style="margin-left: 1rem;"><input id="print-color-mode" type="checkbox" onchange="Printer.Render()"/> Mode couleur</label>
+                </div>
+                <br/>
+                <button type="button" onclick="Printer.Print()">Imprimer</button>
+                <button type="button" onclick="Printer.Clear()">Vider la liste</button>
+                <hr/>
+            </div>
+
+            <!-- Fiche cachée servant de modèle de rendu -->
+            <div id="stat-block-wrapper" style="display: none;">
+                <div id="stat-block" class="stat-block">
+                    <hr class="orange-border"/>
+                    <div class="section-left">
+                        <div class="creature-heading">
+                            <h1 id="monster-name">Monstre</h1>
+                            <h2 id="monster-type">Taille, type, alignement</h2>
+                        </div>
+                        <svg height="5" width="100%" class="tapered-rule"><polyline points="0,0 400,2.5 0,5"></polyline></svg>
+                        <div class="top-stats">
+                            <div class="property-line first"><h4>Classe d'armure</h4> <p id="armor-class"></p></div>
+                            <div class="property-line"><h4>Points de vie</h4> <p id="hit-points"></p></div>
+                            <div class="property-line last"><h4>Vitesse</h4> <p id="speed"></p></div>
+                            <svg height="5" width="100%" class="tapered-rule"><polyline points="0,0 400,2.5 0,5"></polyline></svg>
+                            <div class="scores">
+                                <div class="scores-strength"><h4>FOR</h4><p id="strpts"></p></div>
+                                <div class="scores-dexterity"><h4>DEX</h4><p id="dexpts"></p></div>
+                                <div class="scores-constitution"><h4>CON</h4><p id="conpts"></p></div>
+                                <div class="scores-intelligence"><h4>INT</h4><p id="intpts"></p></div>
+                                <div class="scores-wisdom"><h4>SAG</h4><p id="wispts"></p></div>
+                                <div class="scores-charisma"><h4>CHA</h4><p id="chapts"></p></div>
+                            </div>
+                            <svg height="5" width="100%" class="tapered-rule"><polyline points="0,0 400,2.5 0,5"></polyline></svg>
+                            <div id="properties-list"></div>
+                            <div class="property-line last" id="challenge-rating-line"><h4>Puissance</h4> <p id="challenge-rating"></p></div>
+                        </div>
+                        <svg height="5" width="100%" class="tapered-rule"><polyline points="0,0 400,2.5 0,5"></polyline></svg>
+                        <div class="actions"><div id="traits-list-left"></div></div>
+                    </div>
+                    <div class="section-right">
+                        <div class="actions"><div id="traits-list-right"></div></div>
+                    </div>
+                    <hr class="orange-border bottom"/>
+                </div>
+            </div>
+
+            <div id="print-block-holder"><div id="print-list-area"></div></div>
+            <div class="footer no-print"><a href="dnd-statblock.html">&larr; Retour au générateur</a></div>
+        </div>
+    </div>
+
+    <script>
+        // Impression multiple : réutilise SetPreset / UpdateStatblock du générateur sur une fiche cachée.
+        var Printer = {
+            queue: [],   // array of monster objects
+
+            Clone: (m) => JSON.parse(JSON.stringify(m)),
+
+            Push: function (m) {
+                this.queue.push(this.Clone(m));
+                this.Refresh();
+            },
+
+            AddPreset: function () {
+                let slug = $("#monster-select").val();
+                if (!slug) return;
+                let self = this;
+                $.getJSON("https://api.open5e.com/v1/monsters/" + slug, function (preset) {
+                    self.Push(GetVariablesFunctions.SetPreset(preset));
+                }).fail(function () { alert("Échec du chargement du préréglage."); });
+            },
+
+            AddCurrent: function () {
+                let saved = localStorage.getItem("SavedData");
+                if (saved == undefined) { alert("Le générateur n'a encore enregistré aucune fiche."); return; }
+                this.Push(JSON.parse(saved));
+            },
+
+            AddFiles: function (files) {
+                let self = this;
+                Array.from(files).forEach(function (file) {
+                    let reader = new FileReader();
+                    reader.onload = function () {
+                        try { self.Push(JSON.parse(reader.result)); }
+                        catch (e) { alert("Impossible de lire " + file.name + "."); }
+                    };
+                    reader.readAsText(file);
+                });
+            },
+
+            Remove: function (index) { this.queue.splice(index, 1); this.Refresh(); },
+            Clear: function () { this.queue = []; this.Refresh(); },
+
+            Refresh: function () {
+                let items = this.queue.map((m, i) =>
+                    "<li class='removable-list-item' onclick='Printer.Remove(" + i + ")'>" + $("<div>").text(m.name).html() + "</li>");
+                $("#print-queue").html(items.join(""));
+                $("#print-queue-section").toggle(this.queue.length > 0);
+                this.Render();
+            },
+
+            Render: function () {
+                let wide = $("#print-columns-input").val() == "2col",
+                    color = $("#print-color-mode").is(":checked"),
+                    html = [];
+                this.queue.forEach((m) => {
+                    let copy = this.Clone(m);
+                    copy.doubleColumns = wide;
+                    copy.separationPoint = undefined;
+                    UpdateStatblock(undefined, copy);
+                    html.push($("#stat-block-wrapper").html());
+                });
+                $("#print-list-area").html(html.join(""));
+                this.ApplyMode();
+            },
+
+            // statblock-style.css passe la fiche en noir et blanc quand un ancêtre a l'id "print-block"
+            ApplyMode: function () {
+                let color = $("#print-color-mode").is(":checked");
+                $("#print-block-holder, #print-block").attr("id", color ? "print-block-holder" : "print-block");
+            },
+
+            Print: function () {
+                if (this.queue.length == 0) { alert("Ajoutez d'abord au moins un monstre à la liste."); return; }
+                window.print();
+            }
+        };
+
+        $(function () { Printer.ApplyMode(); });
+    </script>
+</body>
+</html>
